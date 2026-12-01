@@ -132,18 +132,21 @@ jobs:
           SPARKLE_BIN: .build/artifacts/sparkle/Sparkle/bin
         run: bash scripts/generate-appcast.sh
 
-      - name: Set up Python for DMG layout
-        uses: actions/setup-python@v7
+      - name: Set up uv for DMG layout
+        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
         with:
-          python-version: '3.13'
+          version: latest-known
+          require-checksums: true
+          enable-cache: false
 
       - name: Install pinned DMG layout tools
         run: |
           set -euo pipefail
           tools_dir="$(mktemp -d "$RUNNER_TEMP/dmg-tools.XXXXXX")"
           echo "DMG_TOOLS_DIR=$tools_dir" >> "$GITHUB_ENV"
-          python3 -m venv "$tools_dir"
-          "$tools_dir/bin/python" -m pip install --disable-pip-version-check --require-hashes -r scripts/dmg-requirements.txt
+          export UV_PYTHON_INSTALL_DIR="$tools_dir/python"
+          uv venv --managed-python --python 3.13 "$tools_dir/venv"
+          uv pip install --python "$tools_dir/venv/bin/python" --require-hashes -r scripts/dmg-requirements.txt
 
       - name: Create signed and notarized first-install DMG
         timeout-minutes: 35
@@ -154,7 +157,7 @@ jobs:
           APPLE_API_KEY_ID: ${{ secrets.APPLE_API_KEY_ID }}
           APPLE_API_ISSUER_ID: ${{ secrets.APPLE_API_ISSUER_ID }}
           APPLE_API_PRIVATE_KEY: ${{ secrets.APPLE_API_PRIVATE_KEY }}
-        run: '"$DMG_TOOLS_DIR/bin/python" -B scripts/macos-dmg.py create "dist/TartDesk.app" "$DMG_PATH"'
+        run: '"$DMG_TOOLS_DIR/venv/bin/python" -B scripts/macos-dmg.py create "dist/TartDesk.app" "$DMG_PATH"'
 
       - name: Keep validated installers for verification runs
         if: inputs.validate_only
