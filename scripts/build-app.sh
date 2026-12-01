@@ -13,13 +13,8 @@ APP_DIR="$OUTPUT_DIR/$APP_NAME.app"
 CONTENTS_DIR="$APP_DIR/Contents"
 MACOS_DIR="$CONTENTS_DIR/MacOS"
 RESOURCES_DIR="$CONTENTS_DIR/Resources"
-ICON_PATH="$ROOT_DIR/assets/AppIcon.icns"
 
 cd "$ROOT_DIR"
-
-if [[ ! -f "$ICON_PATH" ]]; then
-  "$ROOT_DIR/scripts/generate-icon.sh"
-fi
 
 swift build -c "$BUILD_CONFIGURATION" --arch "$BUILD_ARCH" --product "$PRODUCT_NAME"
 BIN_DIR="$(swift build -c "$BUILD_CONFIGURATION" --arch "$BUILD_ARCH" --show-bin-path)"
@@ -37,9 +32,9 @@ mkdir -p "$CONTENTS_DIR/Frameworks"
 SPARKLE_FRAMEWORK="$ROOT_DIR/.build/artifacts/sparkle/Sparkle/Sparkle.xcframework/macos-arm64_x86_64/Sparkle.framework"
 [[ -d "$SPARKLE_FRAMEWORK" ]] || { echo "Sparkle framework not found: $SPARKLE_FRAMEWORK" >&2; exit 1; }
 ditto --norsrc --noextattr "$SPARKLE_FRAMEWORK" "$CONTENTS_DIR/Frameworks/Sparkle.framework"
-if [[ -f "$ICON_PATH" ]]; then
-  cp "$ICON_PATH" "$RESOURCES_DIR/AppIcon.icns"
-fi
+xcrun actool "$ROOT_DIR/assets/AppIcon.icon" --compile "$RESOURCES_DIR" \
+  --app-icon AppIcon --platform macosx --target-device mac \
+  --minimum-deployment-target 14.0 --output-partial-info-plist "$OUTPUT_DIR/icon-info.plist"
 
 cat > "$CONTENTS_DIR/Info.plist" <<PLIST
 <?xml version="1.0" encoding="UTF-8"?>
@@ -55,6 +50,8 @@ cat > "$CONTENTS_DIR/Info.plist" <<PLIST
   <key>CFBundleInfoDictionaryVersion</key>
   <string>6.0</string>
   <key>CFBundleIconFile</key>
+  <string>AppIcon</string>
+  <key>CFBundleIconName</key>
   <string>AppIcon</string>
   <key>CFBundleName</key>
   <string>TartDesk</string>

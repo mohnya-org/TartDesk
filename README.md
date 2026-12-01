@@ -45,7 +45,7 @@ Run from source with `swift run`, compile with `swift build`, or build a local a
 open dist/TartDesk.app
 ```
 
-Local bundles use ad-hoc signing. The icon source is `assets/AppIcon-1024.png`. After replacing it, run `./scripts/generate-icon.sh` to regenerate the icon set and ICNS before building.
+Local bundles use ad-hoc signing. The build compiles `assets/AppIcon.icon` with Xcode’s asset catalog compiler. Open it in Icon Composer to edit the Dock icon’s background or foreground. After changing the foreground artwork, run `./scripts/generate-icon.sh` to refresh the standalone icon images used in the README.
 
 <details>
 <summary>Refresh the screenshots</summary>
