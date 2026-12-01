@@ -10,43 +10,6 @@ BASE_PNG="$ASSETS_DIR/AppIcon-1024.png"
 
 mkdir -p "$ASSETS_DIR" "$ICONSET_DIR"
 
-swift -e '
-import AppKit
-
-let size = NSSize(width: 1024, height: 1024)
-let image = NSImage(size: size)
-image.lockFocus()
-
-let rect = NSRect(origin: .zero, size: size)
-NSColor(calibratedRed: 0.07, green: 0.13, blue: 0.24, alpha: 1.0).setFill()
-NSBezierPath(roundedRect: rect, xRadius: 224, yRadius: 224).fill()
-
-let insetRect = rect.insetBy(dx: 112, dy: 112)
-NSColor(calibratedRed: 0.34, green: 0.66, blue: 0.98, alpha: 1.0).setFill()
-NSBezierPath(roundedRect: insetRect, xRadius: 160, yRadius: 160).fill()
-
-let stripeRect = NSRect(x: 224, y: 470, width: 576, height: 84)
-NSColor.white.withAlphaComponent(0.92).setFill()
-NSBezierPath(roundedRect: stripeRect, xRadius: 42, yRadius: 42).fill()
-
-let stemRect = NSRect(x: 470, y: 240, width: 84, height: 544)
-NSColor.white.withAlphaComponent(0.92).setFill()
-NSBezierPath(roundedRect: stemRect, xRadius: 42, yRadius: 42).fill()
-
-image.unlockFocus()
-
-guard
-    let tiff = image.tiffRepresentation,
-    let rep = NSBitmapImageRep(data: tiff),
-    let png = rep.representation(using: .png, properties: [:])
-else {
-    fatalError("Failed to generate PNG icon data.")
-}
-
-let outputPath = CommandLine.arguments[1]
-try png.write(to: URL(fileURLWithPath: outputPath))
-' "$BASE_PNG"
-
 cp "$BASE_PNG" "$ICONSET_DIR/icon_512x512@2x.png"
 sips -z 512 512   "$BASE_PNG" --out "$ICONSET_DIR/icon_512x512.png" >/dev/null
 sips -z 256 256   "$BASE_PNG" --out "$ICONSET_DIR/icon_256x256.png" >/dev/null

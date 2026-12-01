@@ -1,67 +1,65 @@
-# TartDesk
+<p align="center">
+  <img src="assets/AppIcon.iconset/icon_256x256.png" width="104" alt="">
+</p>
 
-TartDesk is a macOS desktop GUI for managing [Tart](https://github.com/cirruslabs/tart) virtual machines and OCI images.
+<h1 align="center">TartDesk</h1>
+<p align="center">
+  <strong>A native Mac desktop for your Tart virtual machines.</strong><br>
+  Browse images, configure a VM, and open an SSH session from one window.
+</p>
+<p align="center">
+  <a href="https://github.com/mohnya-org/TartDesk/releases/latest"><strong>Download for macOS</strong></a>
+  &nbsp;·&nbsp; macOS 14 or later &nbsp;·&nbsp; Powered by <a href="https://github.com/cirruslabs/tart">Tart</a>
+</p>
 
-Built with SwiftUI, it provides a native interface for browsing local Tart VMs, creating VMs from OCI images, editing VM settings, running or stopping machines, and accessing SSH information from your Mac.
+![TartDesk library with linux-dev selected, showing its power state, four CPU cores, 4 GB of memory and 20 GB disk](docs/screenshots/library.png)
 
-If Tart is not installed, TartDesk shows an install screen on launch and can install Tart for you from within the app via Homebrew.
+## From image to running VM
 
-## Download
+1. **Choose a starting point.** Browse **Local** for your machines or **OCI** for cached images. Select an image and choose **Create Local VM** to give it a runnable local copy. The **+** button also lets you clone an existing VM or create an empty one.
+2. **Choose how to run it.** Select the local VM and click **Run** for a graphical session, or choose **Run Headless** from the adjacent menu.
+3. **Connect from your Mac.** Once the guest has an IP address and an SSH server, copy the SSH command or choose **Open in Terminal**. The **Guest Agent** card reports whether the guest supports `tart exec`.
 
-The latest signed app bundle is available from [GitHub Releases](https://github.com/mohnya-org/TartDesk/releases).
+## Tune each machine
 
-1. Download the latest `.dmg` from Releases and open it in Finder.
-2. Locate `TartDesk.app` in the mounted image.
-3. Drag and drop `TartDesk.app` into your `Applications` folder.
-4. Launch `TartDesk`. If `Tart` is missing, the app will prompt you to install it and can run the Homebrew install command for you.
-5. Install `Tart` manually if you prefer:
+Stop the VM and click the gear beside its name. Change its CPU count, memory, disk size or display resolution. Add a host folder under **Shared Folders** and TartDesk attaches it on the next run. macOS guests normally expose it under `/Volumes/My Shared Files`.
 
-```bash
+![Edit VM Settings for linux-dev, showing CPU, memory, disk size, display dimensions and shared folders](docs/screenshots/vm-settings.png)
+
+## Install
+
+Download the signed DMG from the [latest release](https://github.com/mohnya-org/TartDesk/releases/latest), open it and drag **TartDesk** to **Applications**. Eject the image and launch the installed app.
+
+TartDesk uses the Tart CLI installed on your Mac. If Tart is missing, the welcome screen can install it through Homebrew. You can also install it yourself:
+
+```sh
 brew install cirruslabs/cli/tart
 ```
 
-## Requirements
+## Development
 
-- macOS 14+
-- `tart` installed separately and available on the machine
-- Homebrew if you want TartDesk to install `Tart` for you from inside the app
-- Tart-compatible VMs or OCI images
+Run from source with `swift run`, compile with `swift build`, or build a local app bundle:
 
-`TartDesk` does not bundle `Tart`.
+```sh
+./scripts/build-app.sh
+open dist/TartDesk.app
+```
 
-## Features
+Local bundles use ad-hoc signing. The icon source is `assets/AppIcon-1024.png`. After replacing it, run `./scripts/generate-icon.sh` to regenerate the icon set and ICNS before building.
 
-- List local VMs and OCI images
-- Detect when `Tart` is missing and show an install flow on launch
-- Install `Tart` from inside the app via Homebrew
-- Deduplicate OCI tag and digest entries in the UI
-- Run local VMs in graphics or headless mode
-- Configure per-VM shared folders from Edit VM Settings and apply them on run
-- Stop local VMs
-- Create local VMs from OCI images or other local VMs
-- Create empty VMs
-- Edit local VM settings
-  - name
-  - CPU
-  - memory
-  - display size
-  - disk size
-- Delete local VMs with confirmation
-- Show Guest Agent / `tart exec` status
-- Show VM IP address for SSH
-- Copy SSH command
-- Open SSH command in Terminal
+<details>
+<summary>Refresh the screenshots</summary>
 
-## Notes
+Run `swift scripts/capture-screenshots.swift dist/TartDesk.app` on a Mac with Tart installed. The script creates two empty Linux VMs in a temporary Tart library, opens the app, captures the library and settings, and removes the temporary library. Allow Accessibility and Screen Recording for the terminal performing the capture.
 
-- OCI images cannot be run directly. Clone them into a local VM first.
-- `TartDesk` is a GUI wrapper around the `tart` CLI and depends on a separately installed `Tart`.
-- If `Tart` is not installed, TartDesk can trigger `brew install cirruslabs/cli/tart` from the app. This requires Homebrew to already be installed.
-- Some features depend on guest setup, for example:
-  - SSH requires guest networking and an SSH server
-  - `tart exec` requires Tart Guest Agent support in the guest
-  - Shared folders require Tart's directory sharing support; macOS guests mount them under `/Volumes/My Shared Files` by default
-- `dist/` is a build artifact directory and is not meant to be committed.
+</details>
+
+## License
+
+TartDesk is available under the [MIT License](LICENSE). Tart is developed and licensed separately by Cirrus Labs. See [Tart’s license](https://github.com/cirruslabs/tart/blob/main/LICENSE).
+
+<details>
+<summary>Release engineering and distribution</summary>
 
 ## Release Workflow
 
@@ -81,29 +79,6 @@ The workflow runs on the self-hosted macOS runner and:
 
 You can also run the workflow manually from the GitHub Actions UI when needed.
 
-## Development
-
-Run the app directly from Swift Package Manager:
-
-```bash
-swift run
-```
-
-Build only:
-
-```bash
-swift build
-```
-
-Build a local `.app` bundle:
-
-```bash
-./scripts/build-app.sh
-```
-
-Local `build-app.sh` builds use ad-hoc signing for development. They are not
-Developer ID signed or notarized and are not intended for distribution.
-
 Release CI uses the organization secrets `APPLE_API_ISSUER_ID`, `APPLE_API_KEY_ID`,
 `APPLE_API_PRIVATE_KEY`, `APPLE_CERT_BASE64`, `APPLE_CERT_PASSWORD`, and
 `APPLE_TEAM_ID`, plus `SPARKLE_PRIVATE_KEY` and `SPARKLE_PUBLIC_ED_KEY` for updates.
@@ -122,20 +97,6 @@ jobs, and credentials are cleaned up on exit. After Apple accepts notarization,
 CI staples the ticket and creates a ZIP without AppleDouble metadata. It extracts that exact ZIP
 and checks the signature, team, ticket, and Gatekeeper assessment before generating
 the checksum and Sparkle signature or publishing. A failed check blocks publication.
-
-## License
-
-This project is licensed under the MIT License. See [LICENSE](LICENSE).
-
-`TartDesk` and `Tart` are licensed separately.
-
-- `TartDesk`: MIT License
-- `Tart`: licensed by Cirrus Labs under the Fair Source License 0.9
-
-See the official `Tart` repository and its license for details:
-
-- <https://github.com/cirruslabs/tart>
-- <https://github.com/cirruslabs/tart/blob/main/LICENSE>
 
 ## First installation: signed DMG
 
@@ -177,3 +138,5 @@ A future PKG workflow must sign with that Installer identity, notarize and stapl
 and verify it with `pkgutil --check-signature`, `stapler validate`, and Gatekeeper's install
 assessment before publication. Test installation and subsequent Sparkle updates on a clean Mac.
 See [Apple's Developer ID certificate guide](https://developer.apple.com/help/account/certificates/create-developer-id-certificates/).
+
+</details>
